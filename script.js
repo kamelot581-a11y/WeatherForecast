@@ -1,12 +1,86 @@
-document.getElementById('getWeatherBtn').addEventListener('click', async () => {
-    const city = document.getElementById('cityInput').value.trim();
+// При загрузке страницы
+window.addEventListener('DOMContentLoaded', () => {
+    const savedCity = localStorage.getItem('lastCity');
     const resultDiv = document.getElementById('result');
 
-    if (!city) {
-        resultDiv.innerHTML = 'Пожалуйста, введите город.';
+    if (savedCity) {
+        document.getElementById('cityInput').value = savedCity;
+        getWeather(savedCity);
+    } else {
+        resultDiv.innerHTML = 'Определяем ваш город...';
+        autoDetectLocation();
+    }
+
+    const resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            localStorage.removeItem('lastCity');
+            document.getElementById('cityInput').value = '';
+            document.getElementById('result').innerHTML = '';
+            autoDetectLocation();
+        });
+    }
+});
+
+function autoDetectLocation() {
+    const resultDiv = document.getElementById('result');
+
+    if (!navigator.geolocation) {
+        resultDiv.innerHTML = 'Геолокация не поддерживается. Введите город вручную.';
         return;
     }
 
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            const cityName = await getCityNameByCoords(lat, lon);
+            const displayName = cityName || 'Ваш город';
+            
+            if (cityName) {
+                localStorage.setItem('lastCity', cityName);
+                document.getElementById('cityInput').value = cityName;
+            }
+
+            await fetchAndDisplayWeather(lat, lon, displayName);
+        },
+        (error) => {
+            resultDiv.innerHTML = 'Не удалось определить город автоматически. Введите его в поле выше.';
+        },
+        { timeout: 5000 }
+    );
+}
+
+async function getCityNameByCoords(lat, lon) {
+    try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&accept-language=ru`;
+        const response = await fetch(url, {
+            headers: {
+                'User-Agent': 'WeatherAppForFriends/1.0'
+            }
+        });
+        const data = await response.json();
+        
+        if (data.address) {
+            return data.address.city || data.address.town || data.address.village || data.address.state;
+        }
+        return null;
+    } catch (error) {
+        console.error('Ошибка геокодинга:', error);
+        return null;
+    }
+}
+
+document.getElementById('getWeatherBtn').addEventListener('click', () => {
+    const city = document.getElementById('cityInput').value.trim();
+    if (city) {
+        getWeather(city);
+    }
+});
+
+async function getWeather(city) {
+    const resultDiv = document.getElementById('result');
     resultDiv.innerHTML = 'Загрузка...';
 
     try {
@@ -20,8 +94,20 @@ document.getElementById('getWeatherBtn').addEventListener('click', async () => {
         }
 
         const { latitude, longitude, name } = geoData.results[0];
+        localStorage.setItem('lastCity', name);
 
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
+        await fetchAndDisplayWeather(latitude, longitude, name);
+    } catch (error) {
+        resultDiv.innerHTML = 'Ошибка при получении данных.';
+        console.error(error);
+    }
+}
+
+async function fetchAndDisplayWeather(lat, lon, displayName) {
+    const resultDiv = document.getElementById('result');
+    
+    try {
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
         const weatherResponse = await fetch(weatherUrl);
         const weatherData = await weatherResponse.json();
 
@@ -33,7 +119,7 @@ document.getElementById('getWeatherBtn').addEventListener('click', async () => {
 
         resultDiv.innerHTML = `
             <span class="weather-icon">${emoji}</span>
-            <div class="city-name">${name}</div>
+            <div class="city-name">${displayName}</div>
             <div class="temp">${temp} °C</div>
             <div class="desc">${weatherText}</div>
         `;
@@ -41,7 +127,7 @@ document.getElementById('getWeatherBtn').addEventListener('click', async () => {
         resultDiv.innerHTML = 'Ошибка при получении данных.';
         console.error(error);
     }
-});
+}
 
 function describeWeather(code) {
     if (code === 0) return 'Ясно';
