@@ -1,32 +1,12 @@
-// При загрузке страницы проверяем, есть ли сохраненный город
-window.addEventListener('DOMContentLoaded', () => {
-    const savedCity = localStorage.getItem('lastCity');
-    if (savedCity) {
-        document.getElementById('cityInput').value = savedCity;
-        // Автоматически запрашиваем погоду для этого города
-        getWeather(savedCity);
-    }
-
-    // Добавляем обработчик на кнопку сброса (если мы её добавим в HTML)
-    const resetBtn = document.getElementById('resetBtn');
-    if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-            localStorage.removeItem('lastCity');
-            document.getElementById('cityInput').value = '';
-            document.getElementById('result').innerHTML = '';
-        });
-    }
-});
-
-document.getElementById('getWeatherBtn').addEventListener('click', () => {
+document.getElementById('getWeatherBtn').addEventListener('click', async () => {
     const city = document.getElementById('cityInput').value.trim();
-    if (city) {
-        getWeather(city);
-    }
-});
-
-async function getWeather(city) {
     const resultDiv = document.getElementById('result');
+
+    if (!city) {
+        resultDiv.innerHTML = 'Пожалуйста, введите город.';
+        return;
+    }
+
     resultDiv.innerHTML = 'Загрузка...';
 
     try {
@@ -40,9 +20,6 @@ async function getWeather(city) {
         }
 
         const { latitude, longitude, name } = geoData.results[0];
-
-        // Сохраняем город в память браузера
-        localStorage.setItem('lastCity', name);
 
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
         const weatherResponse = await fetch(weatherUrl);
@@ -64,7 +41,7 @@ async function getWeather(city) {
         resultDiv.innerHTML = 'Ошибка при получении данных.';
         console.error(error);
     }
-}
+});
 
 function describeWeather(code) {
     if (code === 0) return 'Ясно';
