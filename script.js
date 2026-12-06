@@ -104,7 +104,7 @@ async function getWeather(city) {
 }
 
 async function fetchAndDisplayWeather(lat, lon, displayName) {
-    const resultDiv = document.getElementById('result');
+    const resultDiv = document.getElementById('result'); setWeatherBackground(code);
     
     try {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
@@ -149,4 +149,25 @@ function getWeatherEmoji(code) {
     if (code >= 80 && code <= 82) return '🌦️';
     if (code >= 95) return '⛈️';
     return '🌡️';
+}
+
+function setWeatherBackground(code) {
+    const body = document.body;
+    body.classList.remove('weather-sunny', 'weather-cloudy', 'weather-rain', 'weather-snow', 'weather-storm', 'weather-fog');
+
+    if (code === 0) {
+        body.classList.add('weather-sunny');
+    } else if (code >= 1 && code <= 3) {
+        body.classList.add('weather-cloudy');
+    } else if (code >= 45 && code <= 48) {
+        body.classList.add('weather-fog');
+    } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+        body.classList.add('weather-rain');
+    } else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+        body.classList.add('weather-snow');
+    } else if (code >= 95) {
+        body.classList.add('weather-storm');
+    } else {
+        body.classList.add('weather-cloudy');
+    }
 }
