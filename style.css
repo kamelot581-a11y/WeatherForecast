@@ -1,19 +1,44 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
 body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    transition: background-image 0.5s ease-in-out;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
     color: #333;
+    margin: 0;
 }
 
+/* Классы для смены фона */
+body.weather-sunny {
+    background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('sunny.jpg');
+}
+
+body.weather-cloudy {
+    background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('cloudy.jpg');
+}
+
+body.weather-rain {
+    background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('rain.jpg');
+}
+
+body.weather-snow {
+    background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('snow.jpg');
+}
+
+body.weather-storm {
+    background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('storm.jpg');
+}
+
+body.weather-fog {
+    background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('fog.jpg');
+}
+
+/* Стили самой карточки */
 .container {
     background: rgba(255, 255, 255, 0.95);
     padding: 40px 30px;
@@ -39,6 +64,7 @@ input {
     font-size: 16px;
     outline: none;
     transition: border-color 0.3s;
+    box-sizing: border-box;
 }
 
 input:focus {
